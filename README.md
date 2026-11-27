@@ -2,6 +2,20 @@
 
 基于官方 [rime/squirrel](https://github.com/rime/squirrel) `v1.1.2`（配合 `librime 1.16.0`）打造的 **免 Xcode 编译定制版鼠须管**，内置原生 macOS SwiftUI 可视化配置中心 **`RimeControl.app`**，直接集成在鼠须管右上角输入法菜单中，并附带一套紧凑高质感主题与常用输入方案预设。
 
+> **开箱即用 DMG 镜像下载**：前往 [Releases (v1.1.2-visual)](https://github.com/manao29/squirrel-visual/releases/tag/v1.1.2-visual) 直接下载 [**Squirrel-1.1.2-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.1.2-visual/Squirrel-1.1.2-Visual-arm64.dmg)，双击挂载后将 `Squirrel.app` 拖入 `Input Methods` 即可完成安装。
+
+---
+
+## 界面预览与精选主题
+
+### 外观与主题切换（含 `snippy_royal` 宝蓝柔光实时预览）
+
+![外观与主题可视化配置面板](docs/images/rimecontrol-themes.png)
+
+### 虾米输入法与繁体提示开关
+
+![虾米与显示开关面板](docs/images/rimecontrol-switches.png)
+
 ---
 
 ## 核心特性
@@ -29,8 +43,10 @@
 ```text
 .
 ├── build.sh                     # 免 Xcode 一键编译脚本（产出 dist/Squirrel.app）
+├── package-dmg.sh               # 打包 macOS DMG 安装镜像（产出 dist/Squirrel-1.1.2-Visual-arm64.dmg）
 ├── install.sh                   # 安全安装脚本（自动备份官方原版 + 可选同步预设配置）
 ├── uninstall-restore.sh         # 一键还原官方原版 Squirrel.app
+├── docs/images/                 # README 可视化配置面板截图
 ├── squirrel-src/
 │   └── sources/                 # 已打补丁的 Squirrel 1.1.2 Swift 源码
 ├── include/                     # librime 1.16.0 & X11 头文件
@@ -55,10 +71,21 @@
 - 已安装官方版鼠须管（位于 `/Library/Input Methods/Squirrel.app`，提供 `librime.1.dylib` 与词库基础资源）
 - 已安装 Xcode Command Line Tools（终端执行 `xcode-select --install`，**无需安装 Xcode.app**）
 
-### 1. 免 Xcode 重新编译
+### 方式一：直接下载 DMG 镜像安装（推荐，无需编译）
+
+1. 在 [Releases](https://github.com/manao29/squirrel-visual/releases/tag/v1.1.2-visual) 下载 [**Squirrel-1.1.2-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.1.2-visual/Squirrel-1.1.2-Visual-arm64.dmg)。
+2. 双击打开 DMG，将 `Squirrel.app` 拖入右侧 `Input Methods` 快捷方式（即 `/Library/Input Methods/`），按提示输入管理员密码替换。
+3. 如首次运行提示签名验证，在终端执行一次：
+   ```bash
+   sudo xattr -dr com.apple.quarantine "/Library/Input Methods/Squirrel.app"
+   ```
+4. 注销并重新登录 macOS（或重启）一次，点击右上角鼠须管图标即可看到 **「可视化配置中心... (`⌘,`)」**。
+
+### 方式二：免 Xcode 从源码编译并打包 DMG
 
 ```bash
-./build.sh
+./build.sh        # 编译 dist/Squirrel.app
+./package-dmg.sh  # 可选：生成 dist/Squirrel-1.1.2-Visual-arm64.dmg
 ```
 
 脚本会自动完成：
@@ -67,9 +94,7 @@
 3. 打包生成 `dist/Squirrel.app`（含 `Contents/Helpers/RimeControl.app`）
 4. 执行 ad-hoc 代码签名并验证签名与动态链接
 
-> 若你直接从本仓库 Release 下载了预编译压缩包 `Squirrel-1.1.2-Visual-arm64.zip`，解压到 `dist/Squirrel.app` 后可直接跳到第 2 步。
-
-### 2. 安装定制版鼠须管
+### 命令行安全安装（自动备份原版 + 可选同步精选配置）
 
 ```bash
 ./install.sh

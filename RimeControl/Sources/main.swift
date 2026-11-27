@@ -11,7 +11,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CommandLine.arguments.contains("--window-only") || CommandLine.arguments.contains("--from-squirrel")
     }
 
+    private func snapshotDirArg() -> String? {
+        guard let idx = CommandLine.arguments.firstIndex(of: "--snapshot"),
+              idx + 1 < CommandLine.arguments.count else { return nil }
+        return CommandLine.arguments[idx + 1]
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let outDir = snapshotDirArg() {
+            NSApp.setActivationPolicy(.accessory)
+            renderSnapshots(to: outDir)
+            return
+        }
         if windowOnlyMode {
             NSApp.setActivationPolicy(.regular)
             openSettingsWindow()
@@ -24,6 +35,62 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             rebuildMenu()
             if !CommandLine.arguments.contains("--menubar-only") {
                 openSettingsWindow()
+            }
+        }
+    }
+
+    private func renderSnapshots(to outDir: String) {
+        try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+        store.style.lightScheme = "snippy_royal"
+        store.syncStyleFromTheme("snippy_royal")
+        store.hasUnsavedChanges = false
+        store.statusMessage = "已读取最新配置（共 \(store.themes.count) 套主题）"
+
+        let size = NSSize(width: 960, height: 680)
+        let hosting = NSHostingController(rootView: SettingsView(store: store))
+        let win = NSWindow(contentViewController: hosting)
+        win.titleVisibility = .hidden
+        win.titlebarAppearsTransparent = true
+        win.styleMask = [.titled, .closable, .fullSizeContentView]
+        win.setContentSize(size)
+        win.appearance = NSAppearance(named: .aqua)
+        win.setFrameOrigin(NSPoint(x: -5000, y: -5000))
+        win.orderFront(nil)
+        self.settingsWindow = win
+
+        func capture(_ filename: String, completion: @escaping () -> Void) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                guard let contentView = win.contentView else { completion(); return }
+                contentView.layoutSubtreeIfNeeded()
+                let bounds = contentView.bounds
+                let scale: CGFloat = 2.0
+                guard let rep = NSBitmapImageRep(
+                    bitmapDataPlanes: nil,
+                    pixelsWide: Int(bounds.width * scale),
+                    pixelsHigh: Int(bounds.height * scale),
+                    bitsPerSample: 8,
+                    samplesPerPixel: 4,
+                    hasAlpha: true,
+                    isPlanar: false,
+                    colorSpaceName: .deviceRGB,
+                    bytesPerRow: 0,
+                    bitsPerPixel: 0
+                ) else { completion(); return }
+                rep.size = bounds.size
+                contentView.cacheDisplay(in: bounds, to: rep)
+                if let png = rep.representation(using: .png, properties: [:]) {
+                    let url = URL(fileURLWithPath: outDir).appendingPathComponent(filename)
+                    try? png.write(to: url)
+                }
+                completion()
+            }
+        }
+
+        store.selectedTab = .appearance
+        capture("rimecontrol-themes.png") {
+            self.store.selectedTab = .liur
+            capture("rimecontrol-switches.png") {
+                NSApp.terminate(nil)
             }
         }
     }
