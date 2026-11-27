@@ -1,0 +1,24 @@
+patch:
+  "switches/@5/reset": 0
+  "switches/@4/reset": 1
+  "switches/@3/reset": 0
+  simplifier/tips: none
+  translator/enable_completion: false
+  "switches/@2/reset": 0
+
+  # Uppercase preedit only; dictionary lookup and committed text stay unchanged.
+  "translator/preedit_format":
+    - "xlit/abcdefghijklmnopqrstuvwxyzü/ABCDEFGHIJKLMNOPQRSTUVWXYZÜ/"
+  "fixed/preedit_format":
+    - "xlit/abcdefghijklmnopqrstuvwxyzü/ABCDEFGHIJKLMNOPQRSTUVWXYZÜ/"
+  "mkst/preedit_format":
+    - "xlit/abcdefghijklmnopqrstuvwxyzü/ABCDEFGHIJKLMNOPQRSTUVWXYZÜ/"
+  "liurqry/preedit_format":
+    - "xlit/abcdefghijklmnopqrstuvwxyzü/ABCDEFGHIJKLMNOPQRSTUVWXYZÜ/"
+  "pinyin/preedit_format/+":
+    - "xlit/abcdefghijklmnopqrstuvwxyzü/ABCDEFGHIJKLMNOPQRSTUVWXYZÜ/"
+
+  # Display uppercase for unmapped shape codes; preserve native key handling.
+  # Run before uniquifier so streaming does not expose duplicate candidates.
+  "engine/filters/@before 3": lua_filter@*liur_uppercase_fallback*filter
+  "engine/processors/@before 0": lua_processor@*liur_uppercase_fallback*processor

@@ -1,0 +1,6 @@
+.DS_Store
+dist/
+RimeControl/RimeControl.app/
+RimeControl/backups/
+*.tmp
+*.log
