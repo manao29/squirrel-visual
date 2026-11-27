@@ -4,7 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 APP_PATH="$DIST_DIR/Squirrel.app"
-DMG_NAME="Squirrel-1.1.2-Visual-arm64.dmg"
+DMG_VERSION="${DMG_VERSION:-1.2.0}"
+DMG_NAME="Squirrel-${DMG_VERSION}-Visual-arm64.dmg"
 DMG_PATH="$DIST_DIR/$DMG_NAME"
 STAGE_DIR="$DIST_DIR/dmg-stage"
 

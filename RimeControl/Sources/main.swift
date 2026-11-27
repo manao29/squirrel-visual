@@ -7,8 +7,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindow: NSWindow?
     private let store = ConfigStore()
 
-    private var windowOnlyMode: Bool {
-        CommandLine.arguments.contains("--window-only") || CommandLine.arguments.contains("--from-squirrel")
+    private var showMenuBarIcon: Bool {
+        CommandLine.arguments.contains("--menubar") || CommandLine.arguments.contains("--menubar-only")
     }
 
     private func snapshotDirArg() -> String? {
@@ -23,10 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             renderSnapshots(to: outDir)
             return
         }
-        if windowOnlyMode {
-            NSApp.setActivationPolicy(.regular)
-            openSettingsWindow()
-        } else {
+        if showMenuBarIcon {
             NSApp.setActivationPolicy(.accessory)
             setupStatusItem()
             store.onStateChanged = { [weak self] in
@@ -36,7 +33,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if !CommandLine.arguments.contains("--menubar-only") {
                 openSettingsWindow()
             }
+        } else {
+            // Default: clean macOS Preferences window with NO extra menu bar icon
+            NSApp.setActivationPolicy(.regular)
+            openSettingsWindow()
         }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        !showMenuBarIcon
     }
 
     private func renderSnapshots(to outDir: String) {
@@ -93,10 +98,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSApp.terminate(nil)
             }
         }
-    }
-
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        windowOnlyMode
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

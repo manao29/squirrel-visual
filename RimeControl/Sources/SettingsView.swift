@@ -10,20 +10,22 @@ enum NavTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var icon: String {
         switch self {
-        case .appearance: return "paintpalette.fill"
-        case .liur: return "character.book.closed.fill"
+        case .appearance: return "paintpalette"
+        case .liur: return "character.book.closed"
         case .candidate: return "list.number"
-        case .deploy: return "arrow.triangle.2.circlepath.circle.fill"
+        case .deploy: return "arrow.triangle.2.circlepath"
         }
     }
-    var subtitle: String {
-        switch self {
-        case .appearance: return "主题配色 · 柔光 · 排版"
-        case .liur: return "繁体提示 · 简繁 · 反查"
-        case .candidate: return "候选数 · 方案 · 快捷键"
-        case .deploy: return "重新部署 · 自动回滚"
-        }
-    }
+}
+
+private enum SnippyPalette {
+    static let royalTop = Color(red: 0.19, green: 0.46, blue: 0.98)
+    static let royalBottom = Color(red: 0.11, green: 0.35, blue: 0.88)
+    static let royalAccent = Color(red: 0.14, green: 0.40, blue: 0.94)
+    static let royalSoftFill = Color(red: 0.14, green: 0.40, blue: 0.94).opacity(0.11)
+    static let canvasBg = Color(NSColor.windowBackgroundColor)
+    static let cardBg = Color(NSColor.textBackgroundColor)
+    static let hairline = Color.primary.opacity(0.075)
 }
 
 struct VisualEffectView: NSViewRepresentable {
@@ -54,7 +56,7 @@ struct SettingsCard<Content: View>: View {
             HStack(spacing: 6) {
                 Image(systemName: icon)
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(SnippyPalette.royalAccent)
                 Text(title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.primary)
@@ -64,12 +66,12 @@ struct SettingsCard<Content: View>: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(NSColor.controlBackgroundColor).opacity(0.85))
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(SnippyPalette.cardBg)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .stroke(SnippyPalette.hairline, lineWidth: 0.8)
         )
     }
 }
@@ -79,68 +81,62 @@ struct SettingsView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // MARK: Cohesive Native Frosted Sidebar
+            // MARK: Snippy-inspired Minimalist Frosted Sidebar
             VStack(alignment: .leading, spacing: 0) {
-                // Brand Header
-                HStack(spacing: 10) {
+                HStack(spacing: 9) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(
                                 LinearGradient(
-                                    colors: [Color(red: 0.19, green: 0.45, blue: 0.98), Color(red: 0.08, green: 0.28, blue: 0.80)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
+                                    colors: [SnippyPalette.royalTop, SnippyPalette.royalBottom],
+                                    startPoint: .top,
+                                    endPoint: .bottom
                                 )
                             )
-                            .frame(width: 32, height: 32)
-                            .shadow(color: Color(red: 0.14, green: 0.40, blue: 0.96).opacity(0.35), radius: 6, y: 2)
+                            .frame(width: 28, height: 28)
+                            .shadow(color: SnippyPalette.royalAccent.opacity(0.28), radius: 5, y: 2)
                         Image(systemName: "keyboard")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(.white)
                     }
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: 0.5) {
+                        Text("鼠须管设置")
+                            .font(.system(size: 13.5, weight: .semibold))
+                            .foregroundColor(.primary)
                         Text("RimeControl")
-                            .font(.system(size: 14, weight: .bold))
-                        Text("鼠须管配置中心")
-                            .font(.system(size: 11))
+                            .font(.system(size: 10.5))
                             .foregroundColor(.secondary)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 18)
-                .padding(.bottom, 16)
+                .padding(.horizontal, 14)
+                .padding(.top, 34)
+                .padding(.bottom, 14)
 
-                // Nav Items
-                VStack(spacing: 4) {
+                VStack(spacing: 3) {
                     ForEach(NavTab.allCases) { tab in
                         let selected = (store.selectedTab == tab)
                         Button {
                             store.selectedTab = tab
                         } label: {
-                            HStack(spacing: 10) {
+                            HStack(spacing: 9) {
                                 Image(systemName: tab.icon)
-                                    .font(.system(size: 13, weight: .medium))
+                                    .font(.system(size: 13, weight: selected ? .semibold : .regular))
                                     .foregroundColor(selected ? .white : .secondary)
-                                    .frame(width: 20)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(tab.rawValue)
-                                        .font(.system(size: 13, weight: selected ? .semibold : .medium))
-                                        .foregroundColor(selected ? .white : .primary)
-                                    Text(tab.subtitle)
-                                        .font(.system(size: 10))
-                                        .foregroundColor(selected ? .white.opacity(0.8) : .secondary)
-                                }
+                                    .frame(width: 18)
+                                Text(tab.rawValue)
+                                    .font(.system(size: 13, weight: selected ? .medium : .regular))
+                                    .foregroundColor(selected ? .white : .primary)
                                 Spacer()
                             }
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 7)
                             .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
                                     .fill(selected
                                           ? AnyShapeStyle(LinearGradient(
-                                              colors: [Color(red: 0.17, green: 0.44, blue: 0.97), Color(red: 0.10, green: 0.34, blue: 0.86)],
-                                              startPoint: .topLeading,
-                                              endPoint: .bottomTrailing
+                                              colors: [SnippyPalette.royalTop, SnippyPalette.royalBottom],
+                                              startPoint: .top,
+                                              endPoint: .bottom
                                             ))
                                           : AnyShapeStyle(Color.clear))
                             )
@@ -152,39 +148,37 @@ struct SettingsView: View {
 
                 Spacer()
 
-                // Compact Active Info Footer in Sidebar
-                VStack(alignment: .leading, spacing: 6) {
-                    Divider().opacity(0.6)
+                VStack(alignment: .leading, spacing: 4) {
+                    Divider().opacity(0.45).padding(.bottom, 4)
                     HStack(spacing: 6) {
                         Circle()
-                            .fill(Color.green)
-                            .frame(width: 7, height: 7)
-                        Text("方案：\(store.activeSchema)")
+                            .fill(Color.green.opacity(0.85))
+                            .frame(width: 6, height: 6)
+                        Text(store.activeSchema)
                             .font(.system(size: 11, weight: .medium))
                             .foregroundColor(.secondary)
                     }
-                    Text("浅色：\(store.activeLightTheme?.name ?? store.style.lightScheme)")
-                        .font(.system(size: 10))
-                        .foregroundColor(.secondary)
+                    Text(store.activeLightTheme?.name ?? store.style.lightScheme)
+                        .font(.system(size: 10.5))
+                        .foregroundColor(.secondary.opacity(0.85))
                         .lineLimit(1)
                 }
                 .padding(.horizontal, 14)
                 .padding(.bottom, 14)
             }
-            .frame(width: 205)
+            .frame(width: 184)
             .background(VisualEffectView(material: .sidebar, blendingMode: .behindWindow))
 
-            Divider()
+            Divider().opacity(0.6)
 
-            // MARK: Main Content Column
+            // MARK: Right Preferences Canvas
             VStack(spacing: 0) {
-                // Sleek Realistic Candidate Bar Preview
                 CandidatePreviewCard(store: store)
                     .padding(.horizontal, 18)
-                    .padding(.top, 12)
+                    .padding(.top, 14)
                     .padding(.bottom, 10)
 
-                Divider().opacity(0.6)
+                Divider().opacity(0.45)
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -202,14 +196,14 @@ struct SettingsView: View {
                     .padding(18)
                 }
 
-                Divider().opacity(0.6)
+                Divider().opacity(0.45)
 
-                // Unified Bottom Action Bar
+                // Quiet Unified Bottom Bar
                 HStack(spacing: 10) {
                     HStack(spacing: 6) {
                         Circle()
                             .fill(store.isError ? Color.red : (store.hasUnsavedChanges ? Color.orange : Color.green))
-                            .frame(width: 8, height: 8)
+                            .frame(width: 7, height: 7)
                         Text(store.statusMessage)
                             .font(.system(size: 11.5))
                             .foregroundColor(store.isError ? .red : .secondary)
@@ -245,16 +239,17 @@ struct SettingsView: View {
                         }
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(SnippyPalette.royalAccent)
                     .controlSize(.regular)
                     .disabled(store.isBusy)
                     .keyboardShortcut("s", modifiers: .command)
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
-                .background(Color(NSColor.windowBackgroundColor))
+                .background(SnippyPalette.canvasBg)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(NSColor.windowBackgroundColor))
+            .background(SnippyPalette.canvasBg)
         }
         .frame(minWidth: 860, minHeight: 620)
     }
@@ -291,7 +286,6 @@ struct CandidatePreviewCard: View {
         return store.liur.simplifierTips != "none"
     }
 
-    /// Approximate Squirrel's actual NSLayoutManager/SquirrelView visual metrics
     var body: some View {
         let bg = Color.fromSquirrelHex(theme?.backColor, fallback: .white)
         let border = Color.fromSquirrelHex(theme?.borderColor, fallback: .gray.opacity(0.25))
@@ -307,18 +301,18 @@ struct CandidatePreviewCard: View {
         let cr = CGFloat(max(0, store.style.cornerRadius))
         let hcr = CGFloat(max(0, store.style.hilitedCornerRadius))
         let sh = CGFloat(max(0, store.style.shadowSize))
-        // Squirrel adds implicit inset from corner_radius even when border_height is -2 / border_width is 0
-        let outerPadV = CGFloat(max(5, store.style.borderHeight + 7))
-        let outerPadH = CGFloat(max(6, store.style.borderWidth + max(6, Int(Double(store.style.cornerRadius) * 0.65))))
+        // Exact SquirrelTheme.swift formulas:
+        let edgeInsetW = CGFloat(max(0, store.style.borderWidth + store.style.cornerRadius))
+        let edgeInsetH = CGFloat(max(0, store.style.borderHeight + store.style.cornerRadius))
+        let borderLineW = CGFloat(max(0, min(store.style.borderHeight, store.style.borderWidth)))
 
         HStack(alignment: .center, spacing: 14) {
-            // Left: 1:1 Realistic Squirrel Candidate Window
             VStack(alignment: .leading, spacing: store.style.inlinePreedit ? 0 : 6) {
                 if !store.style.inlinePreedit {
                     Text("JNY")
                         .font(.system(size: 13, weight: .medium, design: .monospaced))
                         .foregroundColor(preText)
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, 4)
                 }
 
                 if store.style.candidateListLayout == "stacked" {
@@ -349,41 +343,44 @@ struct CandidatePreviewCard: View {
                     }
                 }
             }
-            .padding(.vertical, outerPadV)
-            .padding(.horizontal, outerPadH)
+            .padding(.vertical, max(2, edgeInsetH))
+            .padding(.horizontal, max(3, edgeInsetW))
             .background(
                 RoundedRectangle(cornerRadius: cr, style: .continuous)
                     .fill(store.style.translucency ? bg.opacity(0.84) : bg)
-                    .shadow(color: .black.opacity(0.13), radius: 10, x: 0, y: 3)
+                    .shadow(color: .black.opacity(0.11), radius: 8, x: 0, y: 2.5)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cr, style: .continuous)
-                    .stroke(border, lineWidth: 1)
+                    .stroke(borderLineW > 0 ? border : Color.primary.opacity(0.085), lineWidth: borderLineW > 0 ? borderLineW : 0.75)
             )
 
             Spacer(minLength: 6)
 
-            // Right: Subtle Metric Badges
-            VStack(alignment: .trailing, spacing: 3) {
+            VStack(alignment: .trailing, spacing: 2.5) {
                 Text(theme?.name ?? store.style.lightScheme)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(.primary)
                     .lineLimit(1)
-                Text("字号 \(store.style.fontPoint)pt · 圆角 \(store.style.cornerRadius)/\(store.style.hilitedCornerRadius) · 柔光 \(store.style.shadowSize)")
+                Text("字号 \(store.style.fontPoint)pt · 圆角 \(store.style.cornerRadius)/\(store.style.hilitedCornerRadius) · 阴影 \(store.style.shadowSize)")
                     .font(.system(size: 10.5))
                     .foregroundColor(.secondary)
+                    .lineLimit(1)
+                Text("实际留白 \(Int(edgeInsetW))×\(Int(edgeInsetH))pt")
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary.opacity(0.8))
                     .lineLimit(1)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(NSColor.controlBackgroundColor).opacity(0.55))
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(SnippyPalette.cardBg)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.primary.opacity(0.07), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .stroke(SnippyPalette.hairline, lineWidth: 0.8)
         )
     }
 
@@ -406,7 +403,7 @@ struct CandidatePreviewCard: View {
         let fontPt = CGFloat(max(12, min(26, store.style.fontPoint)))
         let labelPt = CGFloat(max(9, min(18, store.style.labelFontPoint)))
 
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: 3.5) {
             Text("\(index + 1)")
                 .font(.system(size: labelPt, weight: .regular))
                 .foregroundColor(isSelected ? hiLabel : label)
@@ -419,14 +416,19 @@ struct CandidatePreviewCard: View {
                     .foregroundColor(isSelected ? hiComment : comment)
             }
         }
-        .padding(.horizontal, 9)
+        // Balanced vertical-to-horizontal ratio matching Squirrel's highlighted pill
+        .padding(.horizontal, 6.5)
         .padding(.vertical, 4.5)
         .background(
             Group {
                 if isSelected {
                     RoundedRectangle(cornerRadius: hcr, style: .continuous)
                         .fill(hiBg)
-                        .shadow(color: sh > 0 ? hiBg.opacity(0.58) : .clear, radius: sh * 1.45, x: 0, y: sh * 0.25)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: hcr, style: .continuous)
+                                .stroke(sh > 0 ? Color.black.opacity(0.15) : .clear, lineWidth: 0.5)
+                        )
+                        .shadow(color: sh > 0 ? Color.black.opacity(0.20) : .clear, radius: sh, x: sh / 2, y: sh / 2)
                 }
             }
         )
@@ -518,21 +520,34 @@ struct AppearanceSection: View {
                 }
             }
 
-            SettingsCard(title: "候选条排版与选中柔光微调", icon: "slider.horizontal.3") {
+            SettingsCard(title: "候选条排版与阴影微调", icon: "slider.horizontal.3") {
                 VStack(alignment: .leading, spacing: 12) {
-                    Toggle("将下方尺寸/柔光/格式改动同步覆盖到当前浅色主题 (\(store.style.lightScheme))", isOn: $store.applyStyleToActiveTheme)
-                        .font(.callout.weight(.medium))
+                    HStack {
+                        Toggle("同步覆盖到当前浅色主题 (\(store.style.lightScheme))", isOn: $store.applyStyleToActiveTheme)
+                            .font(.callout.weight(.medium))
+                        Spacer()
+                        Button {
+                            store.resetActiveThemeToDefault()
+                        } label: {
+                            Label("恢复此主题默认", systemImage: "arrow.counterclockwise")
+                                .font(.caption)
+                        }
+                        .controlSize(.small)
+                        .disabled(store.isBusy)
+                        .help("将当前主题的尺寸、圆角、边距、阴影等恢复到出厂最佳预设")
+                    }
 
-                    HStack(spacing: 18) {
-                        Picker("排列方向", selection: Binding(
+                    HStack(spacing: 16) {
+                        Picker("", selection: Binding(
                             get: { store.style.candidateListLayout },
                             set: { store.style.candidateListLayout = $0; store.markDirty() }
                         )) {
                             Text("横排 (linear)").tag("linear")
                             Text("竖排 (stacked)").tag("stacked")
                         }
+                        .labelsHidden()
                         .pickerStyle(.segmented)
-                        .frame(width: 230)
+                        .frame(width: 200)
 
                         Toggle("行内嵌入编码", isOn: Binding(
                             get: { store.style.inlinePreedit },
@@ -562,13 +577,18 @@ struct AppearanceSection: View {
                         .frame(width: 240)
                     }
 
-                    Divider().opacity(0.5)
+                    Divider().opacity(0.45)
 
                     VStack(spacing: 9) {
-                        sliderRow("选中项柔光强度 (shadow_size)", value: Binding(
+                        sliderRow("选中项悬浮阴影 (shadow_size)", value: Binding(
                             get: { store.style.shadowSize },
                             set: { store.style.shadowSize = $0; store.markDirty() }
                         ), range: 0...12)
+
+                        Text("说明：Squirrel 原生阴影为柔和黑影+细描边；外框圆角 (corner_radius) 会与边距叠加，直接影响候选条留白大小。")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
 
                         HStack(spacing: 18) {
                             sliderRow("外框圆角 (corner_radius)", value: Binding(
@@ -607,7 +627,7 @@ struct AppearanceSection: View {
                         }
                     }
 
-                    Divider().opacity(0.5)
+                    Divider().opacity(0.45)
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("候选词显示格式 (candidate_format)").font(.caption).foregroundColor(.secondary)
@@ -645,6 +665,7 @@ struct AppearanceSection: View {
                 in: Double(range.lowerBound)...Double(range.upperBound),
                 step: 1
             )
+            .tint(SnippyPalette.royalAccent)
             Text("\(value.wrappedValue)")
                 .font(.caption.monospacedDigit())
                 .frame(width: 26, alignment: .trailing)
@@ -685,7 +706,7 @@ struct ThemeSwatchCard: View {
                 }
                 .padding(7)
                 .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(bg))
-                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Color.primary.opacity(0.1), lineWidth: 0.6))
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Color.primary.opacity(0.09), lineWidth: 0.6))
 
                 HStack(spacing: 4) {
                     Text(theme.name)
@@ -694,26 +715,26 @@ struct ThemeSwatchCard: View {
                     Spacer()
                     if isLightSelected {
                         Text("浅").font(.system(size: 9.5, weight: .bold))
-                            .foregroundColor(.accentColor)
+                            .foregroundColor(SnippyPalette.royalAccent)
                             .padding(.horizontal, 5).padding(.vertical, 1)
-                            .background(Capsule().fill(Color.accentColor.opacity(0.16)))
+                            .background(Capsule().fill(SnippyPalette.royalSoftFill))
                     }
                     if isDarkSelected {
                         Text("深").font(.system(size: 9.5, weight: .bold))
                             .foregroundColor(.purple)
                             .padding(.horizontal, 5).padding(.vertical, 1)
-                            .background(Capsule().fill(Color.purple.opacity(0.16)))
+                            .background(Capsule().fill(Color.purple.opacity(0.14)))
                     }
                 }
             }
             .padding(8)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isLightSelected ? Color.accentColor.opacity(0.08) : Color(NSColor.windowBackgroundColor).opacity(0.7))
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(isLightSelected ? SnippyPalette.royalSoftFill : SnippyPalette.canvasBg.opacity(0.65))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(isLightSelected ? Color.accentColor : Color.primary.opacity(0.08), lineWidth: isLightSelected ? 1.5 : 0.8)
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .stroke(isLightSelected ? SnippyPalette.royalAccent : SnippyPalette.hairline, lineWidth: isLightSelected ? 1.4 : 0.8)
             )
         }
         .buttonStyle(.plain)
@@ -729,7 +750,7 @@ struct LiurSection: View {
         VStack(alignment: .leading, spacing: 14) {
             SettingsCard(title: "简体模式下的繁体提示 (simplifier/tips)", icon: "textformat.abc") {
                 VStack(alignment: .leading, spacing: 10) {
-                    Picker("繁体提示策略", selection: Binding(
+                    Picker("", selection: Binding(
                         get: { store.liur.simplifierTips },
                         set: { store.liur.simplifierTips = $0; store.markDirty() }
                     )) {
@@ -737,6 +758,7 @@ struct LiurSection: View {
                         Text("仅单字显示繁体 (char)").tag("char")
                         Text("全部显示繁体 (all)").tag("all")
                     }
+                    .labelsHidden()
                     .pickerStyle(.segmented)
 
                     Text("对应 liur.custom.yaml 中的 simplifier/tips。切换为「关闭繁体显示」后，打字时候选词旁不再附加传统汉字注释。")
@@ -796,7 +818,7 @@ struct CandidateSection: View {
                                     store.markDirty()
                                 }
                                 .buttonStyle(.bordered)
-                                .tint(store.defaults.pageSize == n ? .accentColor : .secondary)
+                                .tint(store.defaults.pageSize == n ? SnippyPalette.royalAccent : .secondary)
                             }
                         }
                     }
@@ -813,7 +835,7 @@ struct CandidateSection: View {
                         .frame(width: 180)
                     }
 
-                    Divider().opacity(0.5)
+                    Divider().opacity(0.45)
 
                     HStack(spacing: 16) {
                         asciiKeyPicker("左 Shift", value: Binding(
@@ -889,7 +911,7 @@ struct CandidateSection: View {
                 .font(.caption.monospaced().weight(.semibold))
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(RoundedRectangle(cornerRadius: 4).fill(Color.secondary.opacity(0.15)))
+                .background(RoundedRectangle(cornerRadius: 4).fill(Color.secondary.opacity(0.14)))
             Text(desc).font(.caption)
             Spacer()
         }
@@ -903,7 +925,7 @@ struct DeployBackupSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SettingsCard(title: "鼠须管运维操作", icon: "wrench.and.screwdriver.fill") {
+            SettingsCard(title: "鼠须管运维操作", icon: "wrench.and.screwdriver") {
                 HStack(spacing: 10) {
                     Button {
                         store.deploySquirrel()
@@ -911,6 +933,7 @@ struct DeployBackupSection: View {
                         Label("立即重新部署", systemImage: "arrow.triangle.2.circlepath")
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(SnippyPalette.royalAccent)
                     .disabled(store.isBusy)
 
                     Button {
@@ -927,10 +950,11 @@ struct DeployBackupSection: View {
                     }
 
                     Button {
-                        NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                        store.resetAllThemesToDefault()
                     } label: {
-                        Label("定位本应用", systemImage: "app.badge")
+                        Label("恢复全部主题默认", systemImage: "arrow.counterclockwise")
                     }
+                    .disabled(store.isBusy)
                 }
             }
 
@@ -953,7 +977,7 @@ struct DeployBackupSection: View {
                                 }
                                 .controlSize(.small)
                             }
-                            Divider().opacity(0.5)
+                            Divider().opacity(0.45)
                         }
                     }
                 }

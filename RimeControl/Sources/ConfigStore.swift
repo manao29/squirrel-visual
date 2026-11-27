@@ -187,21 +187,72 @@ final class ConfigStore: ObservableObject {
 
     func deploySquirrel() {
         isBusy = true
-        setStatus("正在重新部署鼠须管...", error: false)
+        setStatus("正在通知鼠须管重新部署...", error: false)
         let bin = squirrelBin
+        let buildFile = (rimeDir as NSString).appendingPathComponent("build/squirrel.yaml")
+        let beforeMod = (try? FileManager.default.attributesOfItem(atPath: buildFile)[.modificationDate] as? Date) ?? .distantPast
+
+        // 1) Post immediate distributed notification from this live process so distnoted never drops it
+        DistributedNotificationCenter.default().postNotificationName(
+            Notification.Name("SquirrelReloadNotification"),
+            object: nil,
+            userInfo: nil,
+            deliverImmediately: true
+        )
+
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let res = Self.runProcessSync(bin, arguments: ["--reload"], stdinData: nil)
+            // 2) Also trigger CLI --reload if available (for compatibility with official Squirrel)
+            if FileManager.default.isExecutableFile(atPath: bin) {
+                _ = Self.runProcessSync(bin, arguments: ["--reload"], stdinData: nil)
+            }
+
+            // 3) Poll build/squirrel.yaml modification date up to 3.5s so we confirm deploy actually completed
+            var updated = false
+            for _ in 0..<28 {
+                Thread.sleep(forTimeInterval: 0.125)
+                if let afterMod = try? FileManager.default.attributesOfItem(atPath: buildFile)[.modificationDate] as? Date,
+                   afterMod > beforeMod {
+                    updated = true
+                    break
+                }
+            }
+
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.isBusy = false
-                if res.exitCode == 0 {
-                    self.setStatus("重新部署成功！新配置已立即生效", error: false)
-                    self.reloadFromDisk()
+                self.reloadFromDisk()
+                if updated {
+                    self.setStatus("重新部署成功！新配置已实时生效", error: false)
                 } else {
-                    self.setStatus("重新部署返回错误：\(res.stderr)", error: true)
+                    self.setStatus("已发送部署通知（若未刷新，请点击右上角鼠须管菜单「重新部署」）", error: false)
                 }
             }
         }
+    }
+
+    func resetActiveThemeToDefault() {
+        let tid = style.lightScheme
+        let res = runProcess("/usr/bin/ruby", arguments: [bridgeScriptPath, "reset_theme", rimeDir, tid], stdinData: nil)
+        guard res.exitCode == 0 else {
+            let err = res.stderr.isEmpty ? res.stdout : res.stderr
+            setStatus("恢复默认失败：\(err)", error: true)
+            return
+        }
+        reloadFromDisk()
+        deploySquirrel()
+        setStatus("已将主题 \(tid) 恢复为最佳默认预设并重新部署", error: false)
+    }
+
+    func resetAllThemesToDefault() {
+        let res = runProcess("/usr/bin/ruby", arguments: [bridgeScriptPath, "reset_all_themes", rimeDir], stdinData: nil)
+        guard res.exitCode == 0 else {
+            let err = res.stderr.isEmpty ? res.stdout : res.stderr
+            setStatus("恢复全部默认失败：\(err)", error: true)
+            return
+        }
+        reloadFromDisk()
+        deploySquirrel()
+        setStatus("已将全部主题恢复为最佳默认预设并重新部署", error: false)
     }
 
     func saveAndDeploy(applyToTheme: Bool? = nil) {

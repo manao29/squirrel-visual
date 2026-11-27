@@ -202,8 +202,22 @@ final class SquirrelApplicationDelegate: NSObject, NSApplicationDelegate, UNUser
     center.addObserver(forName: NSWorkspace.willPowerOffNotification, object: nil, queue: nil, using: workspaceWillPowerOff)
 
     let notifCenter = DistributedNotificationCenter.default()
-    notifCenter.addObserver(forName: .init("SquirrelReloadNotification"), object: nil, queue: nil, using: rimeNeedsReload)
-    notifCenter.addObserver(forName: .init("SquirrelSyncNotification"), object: nil, queue: nil, using: rimeNeedsSync)
+    notifCenter.addObserver(self, selector: #selector(handleReloadNotification(_:)), name: .init("SquirrelReloadNotification"), object: nil, suspensionBehavior: .deliverImmediately)
+    notifCenter.addObserver(self, selector: #selector(handleSyncNotification(_:)), name: .init("SquirrelSyncNotification"), object: nil, suspensionBehavior: .deliverImmediately)
+  }
+
+  @objc private func handleReloadNotification(_ note: Notification) {
+    DispatchQueue.main.async {
+      print("Reloading rime on demand (immediate).")
+      self.deploy()
+    }
+  }
+
+  @objc private func handleSyncNotification(_ note: Notification) {
+    DispatchQueue.main.async {
+      print("Sync rime on demand (immediate).")
+      self.syncUserData()
+    }
   }
 
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

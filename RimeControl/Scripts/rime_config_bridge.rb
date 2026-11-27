@@ -491,6 +491,66 @@ def restore_backup(rime_dir, backup_id)
   { ok: true, restored: backup_id }
 end
 
+def load_preset_defaults
+  candidates = [
+    File.join(File.dirname(__FILE__), 'preset_themes_defaults.json'),
+    File.expand_path('~/Library/Rime/tools/RimeControl/Scripts/preset_themes_defaults.json')
+  ]
+  path = candidates.find { |p| File.exist?(p) }
+  raise 'preset_themes_defaults.json not found' unless path
+  JSON.parse(File.read(path, encoding: 'UTF-8'))
+end
+
+def reset_theme_to_default(rime_dir, theme_id)
+  presets = load_preset_defaults
+  preset = presets[theme_id]
+  raise "未找到主题 #{theme_id} 的默认预设" unless preset.is_a?(Hash)
+
+  backup_id = backup_configs(rime_dir)
+  sq_path = File.join(rime_dir, 'squirrel.custom.yaml')
+  sq_content = File.read(sq_path, encoding: 'UTF-8')
+  sq_content = upsert_scheme_keys(sq_content, theme_id, preset)
+
+  # Also sync global style/* keys if this theme is currently the active light scheme
+  sq_parsed = load_yaml_safe(sq_path)
+  active_light = sq_parsed.dig('patch', 'style/color_scheme')
+  if active_light.to_s == theme_id.to_s
+    global_map = {}
+    %w[candidate_list_layout inline_preedit candidate_format font_face font_point label_font_point corner_radius hilited_corner_radius border_height border_width shadow_size translucency show_paging].each do |k|
+      global_map["style/#{k}"] = preset[k] if preset.key?(k)
+    end
+    sq_content = upsert_patch_keys(sq_content, global_map)
+  end
+
+  atomic_write_yaml(sq_path, sq_content)
+  { ok: true, backupId: backup_id, restored: theme_id }
+end
+
+def reset_all_themes_to_default(rime_dir)
+  presets = load_preset_defaults
+  backup_id = backup_configs(rime_dir)
+  sq_path = File.join(rime_dir, 'squirrel.custom.yaml')
+  sq_content = File.read(sq_path, encoding: 'UTF-8')
+
+  presets.each do |tid, preset|
+    next unless preset.is_a?(Hash)
+    sq_content = upsert_scheme_keys(sq_content, tid, preset)
+  end
+
+  sq_parsed = load_yaml_safe(sq_path)
+  active_light = sq_parsed.dig('patch', 'style/color_scheme').to_s
+  if presets[active_light].is_a?(Hash)
+    global_map = {}
+    %w[candidate_list_layout inline_preedit candidate_format font_face font_point label_font_point corner_radius hilited_corner_radius border_height border_width shadow_size translucency show_paging].each do |k|
+      global_map["style/#{k}"] = presets[active_light][k] if presets[active_light].key?(k)
+    end
+    sq_content = upsert_patch_keys(sq_content, global_map)
+  end
+
+  atomic_write_yaml(sq_path, sq_content)
+  { ok: true, backupId: backup_id, restored: 'all' }
+end
+
 begin
   case cmd
   when 'read'
@@ -500,8 +560,12 @@ begin
     puts JSON.generate(write_state(rime_dir, payload))
   when 'restore'
     puts JSON.generate(restore_backup(rime_dir, ARGV[2]))
+  when 'reset_theme'
+    puts JSON.generate(reset_theme_to_default(rime_dir, ARGV[2]))
+  when 'reset_all_themes'
+    puts JSON.generate(reset_all_themes_to_default(rime_dir))
   else
-    STDERR.puts "Usage: rime_config_bridge.rb [read|write|restore] <rime_dir> [backup_id]"
+    STDERR.puts "Usage: rime_config_bridge.rb [read|write|restore|reset_theme|reset_all_themes] <rime_dir> [arg]"
     exit 1
   end
 rescue => e

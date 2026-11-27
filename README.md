@@ -2,7 +2,7 @@
 
 基于官方 [rime/squirrel](https://github.com/rime/squirrel) `v1.1.2`（配合 `librime 1.16.0`）打造的 **免 Xcode 编译定制版鼠须管**，内置原生 macOS SwiftUI 可视化配置中心 **`RimeControl.app`**，直接集成在鼠须管右上角输入法菜单中，并附带一套紧凑高质感主题与常用输入方案预设。
 
-> **开箱即用 DMG 镜像下载**：前往 [Releases (v1.1.2-visual)](https://github.com/manao29/squirrel-visual/releases/tag/v1.1.2-visual) 直接下载 [**Squirrel-1.1.2-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.1.2-visual/Squirrel-1.1.2-Visual-arm64.dmg)，双击挂载后将 `Squirrel.app` 拖入 `Input Methods` 即可完成安装。
+> **开箱即用 DMG 镜像下载（最新版 `v1.2.0-visual`）**：前往 [Releases (v1.2.0-visual)](https://github.com/manao29/squirrel-visual/releases/tag/v1.2.0-visual) 直接下载 [**Squirrel-1.2.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.2.0-visual/Squirrel-1.2.0-Visual-arm64.dmg)，双击挂载后将 `Squirrel.app` 拖入 `Input Methods` 即可完成安装。
 
 ---
 
@@ -73,7 +73,7 @@
 
 ### 方式一：直接下载 DMG 镜像安装（推荐，无需编译）
 
-1. 在 [Releases](https://github.com/manao29/squirrel-visual/releases/tag/v1.1.2-visual) 下载 [**Squirrel-1.1.2-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.1.2-visual/Squirrel-1.1.2-Visual-arm64.dmg)。
+1. 在 [Releases](https://github.com/manao29/squirrel-visual/releases/tag/v1.2.0-visual) 下载 [**Squirrel-1.2.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.2.0-visual/Squirrel-1.2.0-Visual-arm64.dmg)。
 2. 双击打开 DMG，将 `Squirrel.app` 拖入右侧 `Input Methods` 快捷方式（即 `/Library/Input Methods/`），按提示输入管理员密码替换。
 3. 如首次运行提示签名验证，在终端执行一次：
    ```bash
@@ -128,6 +128,20 @@ open ./RimeControl/RimeControl.app
 ```
 
 单独运行时，它会在 macOS 右上角状态栏显示一个极简键盘配置图标，点击即可随时切换主题、开关并一键重新部署。
+
+---
+
+## 版本更新日志
+
+### v1.2.0-visual
+- **Snippy 简约偏好设置视觉升级**：重设计 `RimeControl` 左侧毛玻璃导航与右侧纯白极简卡片配色，移除侧栏冗余副标题与界面中异常竖排的「排列方向」文字。
+- **1:1 对齐 Squirrel 原生渲染预览**：精确采用 `SquirrelTheme` 的 `edgeInset = border + cornerRadius` 留白公式与 `SquirrelView` 原生黑色投影渲染，并微调第 0 项选中胶囊圆角比例。
+- **每个主题支持一键「恢复默认」**：内置全部 41 套主题出厂最佳预设（含修复后的 `camellia_glow` 茶花晕），支持单个主题或全部主题一键复原。
+- **修复「保存并重新部署」立即生效问题**：在 `Squirrel` 与 `RimeControl` 两端改用 `deliverImmediately: true` 立即投递分布式通知，并轮询校验 `build/squirrel.yaml` 实际更新。
+- **消除多余右上角图标**：默认以纯净 macOS 偏好设置窗口运行，从鼠须管菜单打开时不再在菜单栏额外生成多余图标。
+
+### v1.1.2-visual
+- 首个免 Xcode `swiftc` 编译版本，基于 `rime/squirrel v1.1.2` + `librime 1.16.0`，内置 `RimeControl.app` 与 `snippy_royal` 等紧凑主题预设。
 
 ---
 

@@ -12,6 +12,9 @@ mkdir -p "$MACOS" "$RESOURCES"
 
 cp "$ROOT_DIR/Scripts/rime_config_bridge.rb" "$RESOURCES/rime_config_bridge.rb"
 chmod +x "$RESOURCES/rime_config_bridge.rb"
+if [ -f "$ROOT_DIR/Scripts/preset_themes_defaults.json" ]; then
+  cp "$ROOT_DIR/Scripts/preset_themes_defaults.json" "$RESOURCES/preset_themes_defaults.json"
+fi
 
 cat > "$CONTENTS/Info.plist" << 'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
