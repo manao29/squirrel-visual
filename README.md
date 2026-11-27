@@ -1,6 +1,6 @@
 # Squirrel Visual Edition（鼠须管可视化定制版 / 鼠鬚管視覺化訂製版）
 
-**语言 / 語言**：`简体中文（当前页）` ｜ [繁體中文完整說明（香港 / 臺灣）](README.zh-Hant.md)
+**语言 / 語言**：`简体中文（当前页）` ｜ [繁體中文完整說明](README.zh-Hant.md)
 
 ---
 
@@ -9,7 +9,7 @@
 
 > **立即下载 DMG 安装镜像（`v1.3.0-visual`）**：前往 [Releases (v1.3.0-visual)](https://github.com/manao29/squirrel-visual/releases/tag/v1.3.0-visual) 下载 [**Squirrel-1.3.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.3.0-visual/Squirrel-1.3.0-Visual-arm64.dmg)，双击挂载后将 `Squirrel.app` 拖入 `Input Methods` 即可。
 
-### 繁體中文簡介（香港 / 臺灣用戶）
+### 繁體中文簡介
 基於官方 [rime/squirrel](https://github.com/rime/squirrel) `v1.1.2`（`librime 1.16.0`）打造的 **免 Xcode 編譯訂製版鼠鬚管**，內建原生 macOS SwiftUI 視覺化設定中心 **`RimeControl.app`**（直接整合於螢幕右上角鼠鬚管輸入法選單），支援**繁體中文／簡體中文介面語言一鍵切換**（同步切換設定面板與右上角選單全部項目）、41 套精選主題與單鍵還原預設、1:1 真實渲染預覽與即時重新部署。
 
 > **立即下載 DMG 安裝映像檔（`v1.3.0-visual`）**：前往 [Releases (v1.3.0-visual)](https://github.com/manao29/squirrel-visual/releases/tag/v1.3.0-visual) 下載 [**Squirrel-1.3.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.3.0-visual/Squirrel-1.3.0-Visual-arm64.dmg)，雙擊掛載後將 `Squirrel.app` 拖入 `Input Methods` 即可完成安裝。完整繁體說明請參閱 [README.zh-Hant.md](README.zh-Hant.md)。
