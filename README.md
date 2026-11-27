@@ -1,16 +1,30 @@
-# Squirrel Visual Edition（鼠须管可视化定制版）
+# Squirrel Visual Edition（鼠须管可视化定制版 / 鼠鬚管視覺化訂製版）
 
-基于官方 [rime/squirrel](https://github.com/rime/squirrel) `v1.1.2`（配合 `librime 1.16.0`）打造的 **免 Xcode 编译定制版鼠须管**，内置原生 macOS SwiftUI 可视化配置中心 **`RimeControl.app`**，直接集成在鼠须管右上角输入法菜单中，并附带一套紧凑高质感主题与常用输入方案预设。
+**语言 / 語言**：`简体中文（当前页）` ｜ [繁體中文完整說明（香港 / 臺灣）](README.zh-Hant.md)
 
-> **开箱即用 DMG 镜像下载（最新版 `v1.2.0-visual`）**：前往 [Releases (v1.2.0-visual)](https://github.com/manao29/squirrel-visual/releases/tag/v1.2.0-visual) 直接下载 [**Squirrel-1.2.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.2.0-visual/Squirrel-1.2.0-Visual-arm64.dmg)，双击挂载后将 `Squirrel.app` 拖入 `Input Methods` 即可完成安装。
+---
+
+### 简体中文简介
+基于官方 [rime/squirrel](https://github.com/rime/squirrel) `v1.1.2`（`librime 1.16.0`）打造的 **免 Xcode 编译定制版鼠须管**，内置原生 macOS SwiftUI 可视化配置中心 **`RimeControl.app`**（直接集成在鼠须管右上角输入法菜单中），支持**简体/繁體界面语言一键切换**（同步覆盖可视化面板与右上角输入法菜单）、41 套精选主题及一键恢复默认、1:1 真实渲染预览与立即重新部署。
+
+> **立即下载 DMG 安装镜像（`v1.3.0-visual`）**：前往 [Releases (v1.3.0-visual)](https://github.com/manao29/squirrel-visual/releases/tag/v1.3.0-visual) 下载 [**Squirrel-1.3.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.3.0-visual/Squirrel-1.3.0-Visual-arm64.dmg)，双击挂载后将 `Squirrel.app` 拖入 `Input Methods` 即可。
+
+### 繁體中文簡介（香港 / 臺灣用戶）
+基於官方 [rime/squirrel](https://github.com/rime/squirrel) `v1.1.2`（`librime 1.16.0`）打造的 **免 Xcode 編譯訂製版鼠鬚管**，內建原生 macOS SwiftUI 視覺化設定中心 **`RimeControl.app`**（直接整合於螢幕右上角鼠鬚管輸入法選單），支援**繁體中文／簡體中文介面語言一鍵切換**（同步切換設定面板與右上角選單全部項目）、41 套精選主題與單鍵還原預設、1:1 真實渲染預覽與即時重新部署。
+
+> **立即下載 DMG 安裝映像檔（`v1.3.0-visual`）**：前往 [Releases (v1.3.0-visual)](https://github.com/manao29/squirrel-visual/releases/tag/v1.3.0-visual) 下載 [**Squirrel-1.3.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.3.0-visual/Squirrel-1.3.0-Visual-arm64.dmg)，雙擊掛載後將 `Squirrel.app` 拖入 `Input Methods` 即可完成安裝。完整繁體說明請參閱 [README.zh-Hant.md](README.zh-Hant.md)。
 
 ---
 
 ## 界面预览与精选主题
 
-### 外观与主题切换（含 `snippy_royal` 宝蓝柔光实时预览）
+### 外观与主题切换（Snippy 简约风侧栏 + `snippy_royal` 宝蓝柔光 1:1 实时预览）
 
 ![外观与主题可视化配置面板](docs/images/rimecontrol-themes.png)
+
+### 繁體中文介面與語言切換（同步覆蓋右上角鼠鬚管選單）
+
+![繁體中文介面與語言切換面板](docs/images/rimecontrol-hant.png)
 
 ### 虾米输入法与繁体提示开关
 
@@ -21,20 +35,17 @@
 ## 核心特性
 
 1. **右上角原生菜单直达可视化配置中心**
-   - 在 `SquirrelInputController.swift` 中直接注入菜单项 **「可视化配置中心... (`⌘,`)」**。
-   - `RimeControl.app` 内嵌在 `Squirrel.app/Contents/Helpers/RimeControl.app`，点击鼠须管菜单即以独立设置窗打开，**不产生多余的状态栏图标**。
-2. **原生 SwiftUI 可视化配置面板 (`RimeControl`)**
-   - **外观与主题**：全部主题色块浏览与搜索、浅/深色主题独立或同步切换、实时 1:1 候选栏预览、选中项柔光强度（`shadow_size`）、圆角、边距、字号、毛玻璃透明、候选格式（含「极简隐藏注释」）。
-   - **虾米与显示开关**：简体模式下繁体提示开关（`simplifier/tips`: `none` / `char` / `all`）、默认简繁、逐码补全提示、字码反查、扩充字集、台湾用语转换。
-   - **候选栏与方案**：每页候选词数量（`3~9`）、重码选择键、输入方案启停、`Shift` / `Caps Lock` 中英切换行为、内置快捷键速查。
-   - **安全保存与一键回滚**：通过 macOS 内置 Ruby YAML 引擎保留原有注释与 Lua 脚本，每次保存前自动校验 YAML 语法并在 `~/Library/Rime/tools/RimeControl/backups/` 自动备份，支持一键**保存并重新部署 (`Squirrel --reload`)** 与回滚。
-3. **免 Xcode 纯 `swiftc` 一键编译**
-   - 无需安装数十 GB 的 Xcode.app，仅需 Apple Command Line Tools（`swiftc`）与官方已安装的 `Squirrel.app` 中的 `librime.1.dylib` 即可从源码重新编译并打包签名。
-   - 移除 Sparkle 自动更新依赖，避免官方更新静默覆盖定制版。
-4. **精选紧凑主题与配置预设 (`configs/`)**
-   - **`snippy_royal`（宝蓝徽章）**：沿用 `copper_dune` 紧凑比例，融入 Snippy 宝蓝广色域高亮（`display_p3`）与选中柔光晕影（`shadow_size: 5`）。
-   - **全面收紧的紧凑主题组**：将 `sprout_milk`、`clear_stream`、`apricot_letter`、`lilac_mist`、`quiet_harbor`、`midnight_glass`、`paper_shoji`、`studio_bulletin`、`bamboo_folio` 全部统一为与 `copper_dune` / `harbor_frost` 一致的紧凑横排比例（`border_height: -2`、`border_width: 0`、`font_point: 17`、`inline_preedit: true`）。
-   - 保留虾米编码大写与未命中字码大写回退 Lua 脚本（`configs/lua/liur_uppercase_fallback.lua`）。
+   - 在 `SquirrelInputController.swift` 中直接注入菜单项 **「可视化配置中心... / 視覺化設定中心... (`⌘,`)」**。
+   - `RimeControl.app` 内嵌在 `Squirrel.app/Contents/Helpers/RimeControl.app`，以纯净 macOS 偏好设置窗口运行，**不会在右上角重复生成多余状态栏图标**。
+2. **原生简繁双语界面（支持香港 / 台湾用户）**
+   - 在「常规与部署 / 一般與部署」或左侧栏底部可一键切换 **跟随系统 / 简体中文 / 繁體中文**。
+   - 切换后**无需重启或重新部署**，可视化配置面板与右上角鼠须管输入法菜单（重新部署、同步用户数据/用戶資料、日志/日誌、用户设定/用戶設定、在线文档/線上文件、检查新版本/檢查新版本）全部立即同步切换。
+3. **1:1 对齐 Squirrel 渲染与主题一键「恢复默认」**
+   - 实时预览严格采用 `SquirrelTheme` 留白公式（`edgeInset = border + cornerRadius`）与 `SquirrelView` 原生投影绘制。
+   - 内置全部 41 套主题出厂最佳预设，支持任意主题单独「恢复此主题默认」或「恢复全部主题默认」。
+4. **免 Xcode 纯 `swiftc` 一键编译与可靠部署**
+   - 无需安装数十 GB 的 Xcode.app，仅需 Command Line Tools（`swiftc`）与官方 `librime.1.dylib` 即可编译打包签名。
+   - 使用 `deliverImmediately: true` 立即投递分布式通知并校验 `build/squirrel.yaml` 更新，点击「保存并重新部署」即可实时生效。
 
 ---
 
@@ -42,23 +53,17 @@
 
 ```text
 .
+├── README.md                    # 简繁双语首页与简体中文完整说明
+├── README.zh-Hant.md            # 繁體中文完整說明（香港 / 臺灣）
 ├── build.sh                     # 免 Xcode 一键编译脚本（产出 dist/Squirrel.app）
-├── package-dmg.sh               # 打包 macOS DMG 安装镜像（产出 dist/Squirrel-1.1.2-Visual-arm64.dmg）
+├── package-dmg.sh               # 打包 macOS DMG 安装镜像
 ├── install.sh                   # 安全安装脚本（自动备份官方原版 + 可选同步预设配置）
 ├── uninstall-restore.sh         # 一键还原官方原版 Squirrel.app
-├── docs/images/                 # README 可视化配置面板截图
-├── squirrel-src/
-│   └── sources/                 # 已打补丁的 Squirrel 1.1.2 Swift 源码
+├── docs/images/                 # README 可视化配置面板高清截图
+├── squirrel-src/sources/        # 已打补丁的 Squirrel 1.1.2 Swift 源码
 ├── include/                     # librime 1.16.0 & X11 头文件
 ├── RimeControl/                 # 原生 SwiftUI 可视化配置中心源码与构建脚本
-│   ├── Sources/
-│   ├── Scripts/rime_config_bridge.rb
-│   └── build.sh
 ├── configs/                     # 精选用户配置预设（不含个人词库/历史数据）
-│   ├── squirrel.custom.yaml
-│   ├── default.custom.yaml
-│   ├── liur.custom.yaml
-│   └── lua/liur_uppercase_fallback.lua
 └── LICENSE.txt                  # GPL-3.0 开源协议
 ```
 
@@ -66,14 +71,9 @@
 
 ## 快速使用
 
-### 前置环境
-- macOS 13.0+（Apple Silicon `arm64`，如需 Intel 可在 `build.sh` 修改 `-target`）
-- 已安装官方版鼠须管（位于 `/Library/Input Methods/Squirrel.app`，提供 `librime.1.dylib` 与词库基础资源）
-- 已安装 Xcode Command Line Tools（终端执行 `xcode-select --install`，**无需安装 Xcode.app**）
-
 ### 方式一：直接下载 DMG 镜像安装（推荐，无需编译）
 
-1. 在 [Releases](https://github.com/manao29/squirrel-visual/releases/tag/v1.2.0-visual) 下载 [**Squirrel-1.2.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.2.0-visual/Squirrel-1.2.0-Visual-arm64.dmg)。
+1. 在 [Releases](https://github.com/manao29/squirrel-visual/releases/tag/v1.3.0-visual) 下载 [**Squirrel-1.3.0-Visual-arm64.dmg**](https://github.com/manao29/squirrel-visual/releases/download/v1.3.0-visual/Squirrel-1.3.0-Visual-arm64.dmg)。
 2. 双击打开 DMG，将 `Squirrel.app` 拖入右侧 `Input Methods` 快捷方式（即 `/Library/Input Methods/`），按提示输入管理员密码替换。
 3. 如首次运行提示签名验证，在终端执行一次：
    ```bash
@@ -85,60 +85,28 @@
 
 ```bash
 ./build.sh        # 编译 dist/Squirrel.app
-./package-dmg.sh  # 可选：生成 dist/Squirrel-1.1.2-Visual-arm64.dmg
+./package-dmg.sh  # 可选：生成 dist/Squirrel-1.3.0-Visual-arm64.dmg
 ```
 
-脚本会自动完成：
-1. 编译内嵌的 `RimeControl.app`
-2. 使用 `swiftc` 编译定制版 `Squirrel` 主程序并链接 `librime.1.dylib`
-3. 打包生成 `dist/Squirrel.app`（含 `Contents/Helpers/RimeControl.app`）
-4. 执行 ad-hoc 代码签名并验证签名与动态链接
-
-### 命令行安全安装（自动备份原版 + 可选同步精选配置）
+### 命令行安全安装 / 一键回滚官方原版
 
 ```bash
-./install.sh
+./install.sh            # 自动备份原版鼠须管并安装，可选同步 configs/ 预设
+./uninstall-restore.sh  # 随时一键还原官方原版 Squirrel.app
 ```
-
-安装脚本会：
-- 自动备份当前 `/Library/Input Methods/Squirrel.app` 到 `~/Library/Rime/backups/Squirrel.app.official.<timestamp>`
-- 使用 `sudo` 替换 `/Library/Input Methods/Squirrel.app`
-- 询问是否将 `configs/` 中的精选配置（主题、快捷键、虾米配置）同步到 `~/Library/Rime/`（同步前也会备份原有配置）
-- 重启鼠须管进程并触发一次重新部署
-
-> **提示**：替换系统输入法后，如果右上角菜单未立刻出现「可视化配置中心...」，请注销重新登录 macOS 或重启电脑一次，让系统 `InputMethodKit` 重新加载新的 `.app` 进程。
-
-### 3. 一键回滚官方原版
-
-随时可以恢复备份的官方原版鼠须管：
-
-```bash
-./uninstall-restore.sh
-```
-
----
-
-## 单独运行 `RimeControl.app`（不替换系统鼠须管）
-
-如果你暂时不想替换 `/Library/Input Methods/Squirrel.app`，也可以只编译并运行可视化配置中心：
-
-```bash
-./RimeControl/build.sh
-open ./RimeControl/RimeControl.app
-```
-
-单独运行时，它会在 macOS 右上角状态栏显示一个极简键盘配置图标，点击即可随时切换主题、开关并一键重新部署。
 
 ---
 
 ## 版本更新日志
 
+### v1.3.0-visual
+- **完整繁體中文介面支援**：覆蓋 `RimeControl` 視覺化設定面板全頁籤，以及鼠鬚管右上角輸入法選單全部設定項與系統部署通知。
+- **面板內一鍵切換簡繁介面語言（免重啟即時刷新選單）**：在「常規與部署 / 一般與部署」新增介面語言切換卡片（跟隨系統 / 簡體中文 / 繁體中文），並在左側欄底部方案列右側提供極簡單字 `简` / `繁` 切換鈕；透過 `NSMenuDelegate` 與 `SquirrelUILanguageChangedNotification` 立即投遞通知，切換後右上角輸入法選單即時同步變換。
+- **重設計 Snippy 簡約明亮左側欄**：移除原先偏暗的灰色毛玻璃背景，改為通透的珍珠白自適應側欄（`#F7F8FA`）配純白主畫布，拉開導覽項間距並採用柔和寶藍選中膠囊。
+- **雙語 README 文件**：首頁頂部同步呈現簡繁介紹與下載入口，並新增完整繁體中文文件 [README.zh-Hant.md](README.zh-Hant.md)。
+
 ### v1.2.0-visual
-- **Snippy 简约偏好设置视觉升级**：重设计 `RimeControl` 左侧毛玻璃导航与右侧纯白极简卡片配色，移除侧栏冗余副标题与界面中异常竖排的「排列方向」文字。
-- **1:1 对齐 Squirrel 原生渲染预览**：精确采用 `SquirrelTheme` 的 `edgeInset = border + cornerRadius` 留白公式与 `SquirrelView` 原生黑色投影渲染，并微调第 0 项选中胶囊圆角比例。
-- **每个主题支持一键「恢复默认」**：内置全部 41 套主题出厂最佳预设（含修复后的 `camellia_glow` 茶花晕），支持单个主题或全部主题一键复原。
-- **修复「保存并重新部署」立即生效问题**：在 `Squirrel` 与 `RimeControl` 两端改用 `deliverImmediately: true` 立即投递分布式通知，并轮询校验 `build/squirrel.yaml` 实际更新。
-- **消除多余右上角图标**：默认以纯净 macOS 偏好设置窗口运行，从鼠须管菜单打开时不再在菜单栏额外生成多余图标。
+- Snippy 简约偏好设置视觉升级、1:1 对齐 Squirrel 原生渲染预览、支持全部 41 套主题一键「恢复默认」、修复「保存并重新部署」立即生效问题、移除多余右上角状态栏图标。
 
 ### v1.1.2-visual
 - 首个免 Xcode `swiftc` 编译版本，基于 `rime/squirrel v1.1.2` + `librime 1.16.0`，内置 `RimeControl.app` 与 `snippy_royal` 等紧凑主题预设。
@@ -147,6 +115,6 @@ open ./RimeControl/RimeControl.app
 
 ## 注意事项
 
-1. **签名说明**：定制版采用本地 ad-hoc 签名（`codesign -s -`），已移除 Sparkle 自动更新检查，避免官方更新覆盖定制菜单。后续如需跟进上游新版鼠须管，拉取新源码重新运行 `./build.sh` 即可。
+1. **签名说明**：定制版采用本地 ad-hoc 签名（`codesign -s -`），已移除 Sparkle 自动更新检查，避免官方更新覆盖定制菜单。
 2. **隐私安全**：本仓库仅包含配置模板与源码，**不包含** `user.yaml`、`*.userdb`、`sync/` 等任何个人输入历史与用户词库数据。
 3. **开源协议**：本项目基于 [rime/squirrel](https://github.com/rime/squirrel) 修改，遵循 **GNU General Public License v3.0 (GPL-3.0)**，完整保留原作者版权声明。

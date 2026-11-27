@@ -46,10 +46,31 @@ final class ConfigStore: ObservableObject {
     @Published var applyStyleToActiveTheme: Bool = true
     @Published var selectedTab: NavTab = .appearance
     @Published var themeSearch: String = ""
-    @Published var statusMessage: String = "配置已加载"
+    @Published var uiLanguage: UILanguage = .auto
+    @Published var statusMessage: String = ""
     @Published var isError: Bool = false
     @Published var isBusy: Bool = false
     @Published var hasUnsavedChanges: Bool = false
+
+    func L(_ hans: String, _ hant: String) -> String {
+        uiLanguage.t(hans, hant)
+    }
+
+    func setUILanguage(_ lang: UILanguage) {
+        uiLanguage = lang
+        lang.save(to: rimeDir)
+        DistributedNotificationCenter.default().postNotificationName(
+            Notification.Name("SquirrelUILanguageChangedNotification"),
+            object: nil,
+            userInfo: nil,
+            deliverImmediately: true
+        )
+        setStatus(
+            lang.t("界面语言已切换（鼠须管右上角菜单已同步生效）", "介面語言已切換（鼠鬚管右上角選單已同步生效）"),
+            error: false
+        )
+        onStateChanged?()
+    }
 
     private var savedSnapshot: (SquirrelStyleConfig, LiurConfig, DefaultsConfig)?
     var onStateChanged: (() -> Void)?
@@ -73,6 +94,8 @@ final class ConfigStore: ObservableObject {
 
     init(rimeDir: String = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Rime").path) {
         self.rimeDir = rimeDir
+        self.uiLanguage = UILanguage.load(from: rimeDir)
+        self.statusMessage = self.uiLanguage.t("配置已加载", "設定已載入")
         reloadFromDisk()
     }
 
@@ -145,10 +168,10 @@ final class ConfigStore: ObservableObject {
             }
             self.savedSnapshot = (self.style, self.liur, self.defaults)
             self.hasUnsavedChanges = false
-            setStatus("已读取最新配置（共 \(decoded.themes.count) 套主题）", error: false)
+            setStatus(L("已读取最新配置（共 \(decoded.themes.count) 套主题）", "已讀取最新設定（共 \(decoded.themes.count) 套主題）"), error: false)
             onStateChanged?()
         } catch {
-            setStatus("解析 JSON 失败：\(error.localizedDescription)", error: true)
+            setStatus(L("解析配置失败：\(error.localizedDescription)", "解析設定失敗：\(error.localizedDescription)"), error: true)
         }
     }
 
@@ -161,7 +184,7 @@ final class ConfigStore: ObservableObject {
             applyStyleToActiveTheme: applyToTheme ?? applyStyleToActiveTheme
         )
         guard let jsonData = try? JSONEncoder().encode(payload) else {
-            setStatus("序列化配置失败", error: true)
+            setStatus(L("序列化配置失败", "序列化設定失敗"), error: true)
             return false
         }
         let res = runProcess("/usr/bin/ruby", arguments: [bridgeScriptPath, "write", rimeDir], stdinData: jsonData)
@@ -170,16 +193,16 @@ final class ConfigStore: ObservableObject {
               let resp = try? JSONDecoder().decode(WriteResponse.self, from: data),
               resp.ok else {
             let err = res.stderr.isEmpty ? res.stdout : res.stderr
-            setStatus("保存失败：\(err)", error: true)
+            setStatus(L("保存失败：\(err)", "儲存失敗：\(err)"), error: true)
             return false
         }
         self.savedSnapshot = (self.style, self.liur, self.defaults)
         self.hasUnsavedChanges = false
         if let bid = resp.backupId {
             if !backups.contains(bid) { backups.insert(bid, at: 0) }
-            setStatus("配置已保存（自动备份 \(bid)）", error: false)
+            setStatus(L("配置已保存（自动备份 \(bid)）", "設定已儲存（自動備份 \(bid)）"), error: false)
         } else {
-            setStatus("配置已保存", error: false)
+            setStatus(L("配置已保存", "設定已儲存"), error: false)
         }
         onStateChanged?()
         return true
@@ -187,7 +210,7 @@ final class ConfigStore: ObservableObject {
 
     func deploySquirrel() {
         isBusy = true
-        setStatus("正在通知鼠须管重新部署...", error: false)
+        setStatus(L("正在通知鼠须管重新部署...", "正在通知鼠鬚管重新部署..."), error: false)
         let bin = squirrelBin
         let buildFile = (rimeDir as NSString).appendingPathComponent("build/squirrel.yaml")
         let beforeMod = (try? FileManager.default.attributesOfItem(atPath: buildFile)[.modificationDate] as? Date) ?? .distantPast
@@ -222,9 +245,9 @@ final class ConfigStore: ObservableObject {
                 self.isBusy = false
                 self.reloadFromDisk()
                 if updated {
-                    self.setStatus("重新部署成功！新配置已实时生效", error: false)
+                    self.setStatus(self.L("重新部署成功！新配置已实时生效", "重新部署成功！新設定已即時生效"), error: false)
                 } else {
-                    self.setStatus("已发送部署通知（若未刷新，请点击右上角鼠须管菜单「重新部署」）", error: false)
+                    self.setStatus(self.L("已发送部署通知（若未刷新，请点击右上角鼠须管菜单「重新部署」）", "已發送部署通知（若未更新，請點擊右上角鼠鬚管選單「重新部署」）"), error: false)
                 }
             }
         }
@@ -235,24 +258,24 @@ final class ConfigStore: ObservableObject {
         let res = runProcess("/usr/bin/ruby", arguments: [bridgeScriptPath, "reset_theme", rimeDir, tid], stdinData: nil)
         guard res.exitCode == 0 else {
             let err = res.stderr.isEmpty ? res.stdout : res.stderr
-            setStatus("恢复默认失败：\(err)", error: true)
+            setStatus(L("恢复默认失败：\(err)", "還原預設失敗：\(err)"), error: true)
             return
         }
         reloadFromDisk()
         deploySquirrel()
-        setStatus("已将主题 \(tid) 恢复为最佳默认预设并重新部署", error: false)
+        setStatus(L("已将主题 \(tid) 恢复为最佳默认预设并重新部署", "已將主題 \(tid) 還原為最佳預設並重新部署"), error: false)
     }
 
     func resetAllThemesToDefault() {
         let res = runProcess("/usr/bin/ruby", arguments: [bridgeScriptPath, "reset_all_themes", rimeDir], stdinData: nil)
         guard res.exitCode == 0 else {
             let err = res.stderr.isEmpty ? res.stdout : res.stderr
-            setStatus("恢复全部默认失败：\(err)", error: true)
+            setStatus(L("恢复全部默认失败：\(err)", "還原全部預設失敗：\(err)"), error: true)
             return
         }
         reloadFromDisk()
         deploySquirrel()
-        setStatus("已将全部主题恢复为最佳默认预设并重新部署", error: false)
+        setStatus(L("已将全部主题恢复为最佳默认预设并重新部署", "已將全部主題還原為最佳預設並重新部署"), error: false)
     }
 
     func saveAndDeploy(applyToTheme: Bool? = nil) {
@@ -262,7 +285,7 @@ final class ConfigStore: ObservableObject {
 
     func syncUserData() {
         isBusy = true
-        setStatus("正在同步用户资料...", error: false)
+        setStatus(L("正在同步用户资料...", "正在同步用戶資料..."), error: false)
         let bin = squirrelBin
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let res = Self.runProcessSync(bin, arguments: ["--sync"], stdinData: nil)
@@ -270,9 +293,9 @@ final class ConfigStore: ObservableObject {
                 guard let self = self else { return }
                 self.isBusy = false
                 if res.exitCode == 0 {
-                    self.setStatus("用户资料同步完成", error: false)
+                    self.setStatus(self.L("用户资料同步完成", "用戶資料同步完成"), error: false)
                 } else {
-                    self.setStatus("同步失败：\(res.stderr)", error: true)
+                    self.setStatus(self.L("同步失败：\(res.stderr)", "同步失敗：\(res.stderr)"), error: true)
                 }
             }
         }
@@ -281,12 +304,12 @@ final class ConfigStore: ObservableObject {
     func restoreBackup(_ backupId: String) {
         let res = runProcess("/usr/bin/ruby", arguments: [bridgeScriptPath, "restore", rimeDir, backupId], stdinData: nil)
         guard res.exitCode == 0 else {
-            setStatus("恢复备份失败：\(res.stderr)", error: true)
+            setStatus(L("恢复备份失败：\(res.stderr)", "還原備份失敗：\(res.stderr)"), error: true)
             return
         }
         reloadFromDisk()
         deploySquirrel()
-        setStatus("已恢复备份 \(backupId) 并重新部署", error: false)
+        setStatus(L("已恢复备份 \(backupId) 并重新部署", "已還原備份 \(backupId) 並重新部署"), error: false)
     }
 
     func openRimeDirectory() {

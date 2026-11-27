@@ -76,6 +76,42 @@ final class SquirrelApplicationDelegate: NSObject, NSApplicationDelegate, UNUser
     NSWorkspace.shared.open(Self.rimeWikiURL)
   }
 
+  static func localizedNotificationText(_ key: String) -> String {
+    let langPath = SquirrelApp.userDir.appendingPathComponent("ui_language.txt")
+    let raw = (try? String(contentsOf: langPath, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "auto"
+    let isHant: Bool
+    let isHans: Bool
+    if raw == "zh-Hant" {
+      isHant = true; isHans = false
+    } else if raw == "zh-Hans" {
+      isHant = false; isHans = true
+    } else {
+      let pref = Locale.preferredLanguages.first ?? ""
+      isHant = pref.contains("Hant") || pref.contains("TW") || pref.contains("HK") || pref.contains("MO")
+      isHans = !isHant && pref.hasPrefix("zh")
+    }
+    if isHant {
+      switch key {
+      case "Squirrel": return "鼠鬚管"
+      case "deploy_start": return "部署輸入法引擎…"
+      case "deploy_success": return "部署完成。"
+      case "deploy_failure": return "有錯誤！請查看日誌"
+      case "deploy_update": return "更新輸入法引擎…"
+      default: break
+      }
+    } else if isHans {
+      switch key {
+      case "Squirrel": return "鼠须管"
+      case "deploy_start": return "部署输入法引擎…"
+      case "deploy_success": return "部署完成。"
+      case "deploy_failure": return "有错误！请查看日志"
+      case "deploy_update": return "更新输入法引擎…"
+      default: break
+      }
+    }
+    return NSLocalizedString(key, comment: "")
+  }
+
   static func showMessage(msgText: String?) {
     let center = UNUserNotificationCenter.current()
     center.requestAuthorization(options: [.alert, .provisional]) { _, error in
@@ -86,7 +122,7 @@ final class SquirrelApplicationDelegate: NSObject, NSApplicationDelegate, UNUser
     center.getNotificationSettings { settings in
       if (settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional) && settings.alertSetting == .enabled {
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("Squirrel", comment: "")
+        content.title = Self.localizedNotificationText("Squirrel")
         if let msgText = msgText {
           content.subtitle = msgText
         }
@@ -236,11 +272,11 @@ private func notificationHandler(contextObject: UnsafeMutableRawPointer?, sessio
   if messageType == "deploy" {
     switch messageValue {
     case "start":
-      SquirrelApplicationDelegate.showMessage(msgText: NSLocalizedString("deploy_start", comment: ""))
+      SquirrelApplicationDelegate.showMessage(msgText: SquirrelApplicationDelegate.localizedNotificationText("deploy_start"))
     case "success":
-      SquirrelApplicationDelegate.showMessage(msgText: NSLocalizedString("deploy_success", comment: ""))
+      SquirrelApplicationDelegate.showMessage(msgText: SquirrelApplicationDelegate.localizedNotificationText("deploy_success"))
     case "failure":
-      SquirrelApplicationDelegate.showMessage(msgText: NSLocalizedString("deploy_failure", comment: ""))
+      SquirrelApplicationDelegate.showMessage(msgText: SquirrelApplicationDelegate.localizedNotificationText("deploy_failure"))
     default:
       break
     }

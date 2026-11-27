@@ -53,6 +53,7 @@ swiftc -O -swift-version 5 \
   -framework AppKit \
   -framework SwiftUI \
   -framework Foundation \
+  "$ROOT_DIR/Sources/Localization.swift" \
   "$ROOT_DIR/Sources/Models.swift" \
   "$ROOT_DIR/Sources/ConfigStore.swift" \
   "$ROOT_DIR/Sources/SettingsView.swift" \

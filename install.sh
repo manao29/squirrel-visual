@@ -21,15 +21,16 @@ if [ -d "$TARGET_APP" ]; then
   ditto "$TARGET_APP" "$BACKUP_APP"
 fi
 
-echo "==> Stopping running Squirrel process..."
-"$TARGET_APP/Contents/MacOS/Squirrel" --quit 2>/dev/null || true
-pkill -x Squirrel 2>/dev/null || true
-
 echo "==> Installing custom Squirrel.app (requires administrator password)..."
 sudo rm -rf "$TARGET_APP"
 sudo ditto "$DIST_APP" "$TARGET_APP"
 sudo chown -R root:wheel "$TARGET_APP"
 sudo xattr -dr com.apple.quarantine "$TARGET_APP" 2>/dev/null || true
+
+echo "==> Restarting Squirrel process to load new binary..."
+"$TARGET_APP/Contents/MacOS/Squirrel" --quit 2>/dev/null || true
+pkill -9 -x Squirrel 2>/dev/null || true
+killall TextInputMenuAgent 2>/dev/null || true
 
 read -r -p "是否同步本仓库精选配置（主题/快捷键/虾米开关）到 ~/Library/Rime？[y/N] " ans
 if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then
@@ -42,7 +43,7 @@ if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then
   if [ -f "$ROOT_DIR/configs/lua/liur_uppercase_fallback.lua" ]; then
     cp "$ROOT_DIR/configs/lua/liur_uppercase_fallback.lua" "$RIME_USER_DIR/lua/"
   fi
-  echo "    已同步配置（旧配置已备份至 $CFG_BACKUP）"
+  echo "    已同步配置（旧配置已备份至 ${CFG_BACKUP}）"
 fi
 
 echo "==> Triggering Squirrel deploy..."

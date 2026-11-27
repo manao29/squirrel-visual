@@ -4,8 +4,8 @@
 patch:
   show_notifications_when: appropriate
   style/show_paging: false
-  style/translucency: false
-  style/shadow_size: 0
+  style/translucency: true
+  style/shadow_size: 12
   # harbor_frost 不错
   # ember_ink
   # nebula_temple
@@ -24,7 +24,7 @@ patch:
   # studio_bulletin
   # bamboo_folio
   # midnight_glass
-  style/color_scheme: celadon_breeze
+  style/color_scheme: camellia_glow
   style/color_scheme_dark: clear_stream
   style/candidate_list_layout: linear
   style/candidate_format: "%c %@"
@@ -174,7 +174,7 @@ patch:
     comment_text_color: 0x808080
     candidate_list_layout: linear
     candidate_format: "%c %@"
-    inline_preedit: false
+    inline_preedit: true
     font_face: PingFangSC-Regular
     font_point: 16
     label_font_point: 11
@@ -230,6 +230,19 @@ patch:
     hilited_candidate_back_color: 0xCE7539 #第一候选项背景
     comment_text_color: 0x6D6D6D #注解文字
     hilited_comment_text_color: 0xEBC6B0 #注解文字高亮
+    candidate_list_layout: linear
+    candidate_format: "%c %@"
+    inline_preedit: true
+    font_face: PingFangSC-Medium
+    font_point: 17
+    label_font_point: 12
+    corner_radius: 9
+    hilited_corner_radius: 9
+    border_height: -2
+    border_width: 0
+    shadow_size: 0
+    translucency: false
+    show_paging: false
 
   preset_color_schemes/solarized_rock:
     name: "曬經石／Solarized Rock"
@@ -717,7 +730,7 @@ patch:
     hilited_corner_radius: 6
     border_height: -2
     border_width: 0
-    font_face: "PingFangSC-Regular"
+    font_face: PingFangSC-Regular
     font_point: 17
     label_font_face: "STHeitiSC-Light"
     label_font_point: 11
@@ -733,6 +746,9 @@ patch:
     hilited_candidate_label_color: 0x8E5D32
     hilited_candidate_back_color: 0xF3E3CC
     hilited_comment_text_color: 0xA56E45
+    shadow_size: 0
+    translucency: false
+    show_paging: false
 
   preset_color_schemes/studio_bulletin:
     name: "编务板／Studio Bulletin"

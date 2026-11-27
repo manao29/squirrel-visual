@@ -7,9 +7,11 @@
 
 import InputMethodKit
 
-final class SquirrelInputController: IMKInputController {
+final class SquirrelInputController: IMKInputController, NSMenuDelegate {
   private static let keyRollOver = 50
   private static var unknownAppCnt: UInt = 0
+  private var cachedMenu: NSMenu?
+  private var localizedMenuItems: [(key: String, item: NSMenuItem)] = []
 
   private weak var client: IMKTextInput?
   private let rimeAPI: RimeApi_stdbool = rime_get_api_stdbool().pointee
@@ -189,6 +191,13 @@ final class SquirrelInputController: IMKInputController {
     // print("[DEBUG] initWithServer: \(server ?? .init()) delegate: \(delegate ?? "nil") client:\(client ?? "nil")")
     super.init(server: server, delegate: delegate, client: client)
     createSession()
+    DistributedNotificationCenter.default().addObserver(
+      self,
+      selector: #selector(handleUILanguageChanged(_:)),
+      name: .init("SquirrelUILanguageChangedNotification"),
+      object: nil,
+      suspensionBehavior: .deliverImmediately
+    )
   }
 
   override func deactivateServer(_ sender: Any!) {
@@ -225,24 +234,98 @@ final class SquirrelInputController: IMKInputController {
     }
   }
 
+  private func menuTitle(_ key: String) -> String {
+    let langPath = SquirrelApp.userDir.appendingPathComponent("ui_language.txt")
+    let raw = (try? String(contentsOf: langPath, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "auto"
+    let isHant: Bool
+    let isHans: Bool
+    if raw == "zh-Hant" {
+      isHant = true
+      isHans = false
+    } else if raw == "zh-Hans" {
+      isHant = false
+      isHans = true
+    } else {
+      let pref = Locale.preferredLanguages.first ?? ""
+      isHant = pref.contains("Hant") || pref.contains("TW") || pref.contains("HK") || pref.contains("MO")
+      isHans = !isHant && pref.hasPrefix("zh")
+    }
+
+    if isHant {
+      switch key {
+      case "Visual Settings...": return "視覺化設定中心..."
+      case "Deploy": return "重新部署"
+      case "Sync user data": return "同步使用者資料"
+      case "Logs...": return "日誌..."
+      case "Settings...": return "使用者設定..."
+      case "Rime Wiki...": return "線上文件..."
+      case "Check for updates...": return "檢查新版本..."
+      default: break
+      }
+    } else if isHans {
+      switch key {
+      case "Visual Settings...": return "可视化配置中心..."
+      case "Deploy": return "重新部署"
+      case "Sync user data": return "同步用户数据"
+      case "Logs...": return "日志..."
+      case "Settings...": return "用户设定..."
+      case "Rime Wiki...": return "在线文档..."
+      case "Check for updates...": return "检查新版本..."
+      default: break
+      }
+    }
+    return NSLocalizedString(key, comment: "Menu item")
+  }
+
+  private func refreshMenuTitles() {
+    for pair in localizedMenuItems {
+      pair.item.title = menuTitle(pair.key)
+    }
+  }
+
+  @objc private func handleUILanguageChanged(_ note: Notification) {
+    DispatchQueue.main.async { [weak self] in
+      self?.refreshMenuTitles()
+    }
+  }
+
+  func menuNeedsUpdate(_ menu: NSMenu) {
+    refreshMenuTitles()
+  }
+
   override func menu() -> NSMenu! {
-    let visualConfig = NSMenuItem(title: NSLocalizedString("可视化配置中心...", comment: "Menu item"), action: #selector(openVisualConfig), keyEquivalent: ",")
+    if let existing = cachedMenu {
+      refreshMenuTitles()
+      return existing
+    }
+    let visualConfig = NSMenuItem(title: menuTitle("Visual Settings..."), action: #selector(openVisualConfig), keyEquivalent: ",")
     visualConfig.target = self
-    let deploy = NSMenuItem(title: NSLocalizedString("Deploy", comment: "Menu item"), action: #selector(deploy), keyEquivalent: "`")
+    let deploy = NSMenuItem(title: menuTitle("Deploy"), action: #selector(deploy), keyEquivalent: "`")
     deploy.target = self
     deploy.keyEquivalentModifierMask = [.control, .option]
-    let sync = NSMenuItem(title: NSLocalizedString("Sync user data", comment: "Menu item"), action: #selector(syncUserData), keyEquivalent: "")
+    let sync = NSMenuItem(title: menuTitle("Sync user data"), action: #selector(syncUserData), keyEquivalent: "")
     sync.target = self
-    let logDir = NSMenuItem(title: NSLocalizedString("Logs...", comment: "Menu item"), action: #selector(openLogFolder), keyEquivalent: "")
+    let logDir = NSMenuItem(title: menuTitle("Logs..."), action: #selector(openLogFolder), keyEquivalent: "")
     logDir.target = self
-    let setting = NSMenuItem(title: NSLocalizedString("Settings...", comment: "Menu item"), action: #selector(openRimeFolder), keyEquivalent: "")
+    let setting = NSMenuItem(title: menuTitle("Settings..."), action: #selector(openRimeFolder), keyEquivalent: "")
     setting.target = self
-    let wiki = NSMenuItem(title: NSLocalizedString("Rime Wiki...", comment: "Menu item"), action: #selector(openWiki), keyEquivalent: "")
+    let wiki = NSMenuItem(title: menuTitle("Rime Wiki..."), action: #selector(openWiki), keyEquivalent: "")
     wiki.target = self
-    let update = NSMenuItem(title: NSLocalizedString("Check for updates...", comment: "Menu item"), action: #selector(checkForUpdates), keyEquivalent: "")
+    let update = NSMenuItem(title: menuTitle("Check for updates..."), action: #selector(checkForUpdates), keyEquivalent: "")
     update.target = self
 
+    localizedMenuItems = [
+      ("Visual Settings...", visualConfig),
+      ("Deploy", deploy),
+      ("Sync user data", sync),
+      ("Logs...", logDir),
+      ("Settings...", setting),
+      ("Rime Wiki...", wiki),
+      ("Check for updates...", update)
+    ]
+
     let menu = NSMenu()
+    menu.delegate = self
     menu.addItem(visualConfig)
     menu.addItem(.separator())
     menu.addItem(deploy)
@@ -252,6 +335,7 @@ final class SquirrelInputController: IMKInputController {
     menu.addItem(wiki)
     menu.addItem(update)
 
+    cachedMenu = menu
     return menu
   }
 
@@ -284,6 +368,7 @@ final class SquirrelInputController: IMKInputController {
   }
 
   deinit {
+    DistributedNotificationCenter.default().removeObserver(self)
     destroySession()
   }
 }

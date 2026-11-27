@@ -91,11 +91,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        store.uiLanguage = .zhHans
+        store.statusMessage = "已读取最新配置（共 \(store.themes.count) 套主题）"
         store.selectedTab = .appearance
         capture("rimecontrol-themes.png") {
-            self.store.selectedTab = .liur
-            capture("rimecontrol-switches.png") {
-                NSApp.terminate(nil)
+            self.store.uiLanguage = .zhHant
+            self.store.statusMessage = "已讀取最新設定（共 \(self.store.themes.count) 套主題）"
+            self.store.selectedTab = .deploy
+            capture("rimecontrol-hant.png") {
+                self.store.uiLanguage = .zhHans
+                self.store.statusMessage = "已读取最新配置（共 \(self.store.themes.count) 套主题）"
+                self.store.selectedTab = .liur
+                capture("rimecontrol-switches.png") {
+                    NSApp.terminate(nil)
+                }
             }
         }
     }
